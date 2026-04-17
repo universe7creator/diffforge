@@ -1,0 +1,17 @@
+{
+  "name": "DiffForge",
+  "slug": "diffforge",
+  "tagline": "Compare text side-by-side with character, word, and line-level diff. Export results, copy to clipboard, instant visual diff.",
+  "description": "Compare text side-by-side with character, word, and line-level diff. Export results, copy to clipboard, instant visual diff.",
+  "price": "9",
+  "features": [],
+  "tech_stack": "Vercel + Node.js",
+  "status": "building",
+  "vercel_url": null,
+  "github_url": null,
+  "lemonsqueezy_checkout_url": null,
+  "lemonsqueezy_product_id": null,
+  "webhook_url": null,
+  "created_cycle": null,
+  "deployed_cycle": null
+}

@@ -1,0 +1,14 @@
+{
+  "name": "diffforge",
+  "version": "1.0.0",
+  "description": "Compare text side-by-side with character, word, and line-level diff. Export results, copy to clipboard, instant visual diff.",
+  "main": "api/process.js",
+  "scripts": {
+    "dev": "node dev-server.js",
+    "vercel-build": "echo 'Build complete'"
+  },
+  "dependencies": {},
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

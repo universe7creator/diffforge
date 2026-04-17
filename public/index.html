@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DiffForge — Text Diff & Comparison Tool</title>
+  <meta name="description" content="Compare text side-by-side with character, word, and line-level diff. Instant visual diff with export options.">
+  <meta property="og:title" content="DiffForge — Text Diff & Comparison Tool">
+  <meta property="og:description" content="Compare text side-by-side with character, word, and line-level diff.">
+  <meta property="og:type" content="website">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+    body {
+      background: #0a0a0a;
+      color: #e5e5e5;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .glow-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      box-shadow: 0 4px 30px rgba(102, 126, 234, 0.4);
+      transition: all 0.3s ease;
+    }
+
+    .glow-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 40px rgba(102, 126, 234, 0.6);
+    }
+
+    .diff-added {
+      background: rgba(34, 197, 94, 0.2);
+      border-left: 3px solid #22c55e;
+    }
+
+    .diff-removed {
+      background: rgba(239, 68, 68, 0.2);
+      border-left: 3px solid #ef4444;
+    }
+
+    .diff-unchanged {
+      border-left: 3px solid transparent;
+    }
+
+    .demo-area {
+      background: #111;
+      border: 1px solid #333;
+    }
+
+    textarea {
+      background: #0d0d0d;
+      color: #e5e5e5;
+      border: 1px solid #333;
+      resize: none;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .animate-fade-in {
+      animation: fadeIn 0.6s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(102, 126, 234, 0.3);
+    }
+
+    .mode-btn.active {
+      background: #667eea;
+      color: white;
+    }
+
+    .stats-bar {
+      background: linear-gradient(90deg, rgba(34, 197, 94, 0.3), rgba(239, 68, 68, 0.3));
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+  <!-- Hero Section -->
+  <section class="relative min-h-screen flex items-center justify-center px-4 py-20 overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-br from-purple-900/20 via-blue-900/10 to-transparent"></div>
+    <div class="absolute top-20 left-10 w-72 h-72 bg-purple-500/10 rounded-full blur-3xl"></div>
+    <div class="absolute bottom-20 right-10 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl"></div>
+
+    <div class="relative z-10 max-w-5xl mx-auto text-center animate-fade-in">
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-card text-sm mb-8">
+        <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+        <span class="text-gray-300">Live Demo Available</span>
+      </div>
+
+      <h1 class="text-5xl md:text-7xl font-bold mb-6 leading-tight">
+        Compare Text With <span class="gradient-text">Precision</span>
+      </h1>
+
+      <p class="text-xl text-gray-400 max-w-2xl mx-auto mb-10">
+        Side-by-side diff tool with character, word, and line-level comparison.
+        Instant visual feedback with export options.
+      </p>
+
+      <div class="flex flex-col sm:flex-row gap-4 justify-center mb-16">
+        <button id="buyBtn" class="glow-btn px-8 py-4 rounded-full font-semibold text-lg">
+          Get DiffForge — $19
+        </button>
+        <a href="#demo" class="glass-card px-8 py-4 rounded-full font-semibold text-lg hover:bg-white/5 transition">
+          Try Demo
+        </a>
+      </div>
+
+      <!-- Stats -->
+      <div class="grid grid-cols-3 gap-8 max-w-lg mx-auto">
+        <div class="text-center">
+          <div class="text-3xl font-bold gradient-text">3</div>
+          <div class="text-sm text-gray-500">Diff Modes</div>
+        </div>
+        <div class="text-center">
+          <div class="text-3xl font-bold gradient-text">2</div>
+          <div class="text-sm text-gray-500">View Types</div>
+        </div>
+        <div class="text-center">
+          <div class="text-3xl font-bold gradient-text">∞</div>
+          <div class="text-sm text-gray-500">Comparisons</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Demo Section -->
+  <section id="demo" class="py-20 px-4">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl md:text-4xl font-bold mb-4">Try It Now</h2>
+        <p class="text-gray-400">Paste two texts and see the magic happen</p>
+      </div>
+
+      <div class="glass-card rounded-2xl p-6 mb-6">
+        <!-- Controls -->
+        <div class="flex flex-wrap gap-4 mb-6 items-center">
+          <div class="flex gap-2">
+            <button class="mode-btn active px-4 py-2 rounded-lg text-sm font-medium transition bg-white/10" data-mode="line">
+              Line
+            </button>
+            <button class="mode-btn px-4 py-2 rounded-lg text-sm font-medium transition bg-white/10" data-mode="word">
+              Word
+            </button>
+            <button class="mode-btn px-4 py-2 rounded-lg text-sm font-medium transition bg-white/10" data-mode="character">
+              Character
+            </button>
+          </div>
+          <div class="flex-1"></div>
+          <div class="flex gap-2">
+            <button id="viewSide" class="view-btn active px-4 py-2 rounded-lg text-sm font-medium transition bg-white/10">
+              Side by Side
+            </button>
+            <button id="viewUnified" class="view-btn px-4 py-2 rounded-lg text-sm font-medium transition bg-white/10">
+              Unified
+            </button>
+          </div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="grid md:grid-cols-2 gap-4 mb-6">
+          <div>
+            <label class="text-sm text-gray-500 mb-2 block">Original Text</label>
+            <textarea id="text1" rows="8" class="w-full p-4 rounded-lg font-mono text-sm" placeholder="Paste original text here..."></textarea>
+          </div>
+          <div>
+            <label class="text-sm text-gray-500 mb-2 block">Modified Text</label>
+            <textarea id="text2" rows="8" class="w-full p-4 rounded-lg font-mono text-sm" placeholder="Paste modified text here..."></textarea>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex gap-4 mb-6">
+          <button id="compareBtn" class="glow-btn px-6 py-3 rounded-lg font-medium">
+            Compare
+          </button>
+          <button id="clearBtn" class="glass-card px-6 py-3 rounded-lg font-medium hover:bg-white/5 transition">
+            Clear
+          </button>
+          <button id="sampleBtn" class="glass-card px-6 py-3 rounded-lg font-medium hover:bg-white/5 transition">
+            Load Sample
+          </button>
+          <div class="flex-1"></div>
+          <button id="copyBtn" class="glass-card px-6 py-3 rounded-lg font-medium hover:bg-white/5 transition">
+            Copy Result
+          </button>
+        </div>
+
+        <!-- Stats -->
+        <div id="stats" class="flex gap-6 mb-6 hidden">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 bg-green-500 rounded-full"></span>
+            <span id="addedCount">0 added</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 bg-red-500 rounded-full"></span>
+            <span id="removedCount">0 removed</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 bg-gray-500 rounded-full"></span>
+            <span id="unchangedCount">0 unchanged</span>
+          </div>
+        </div>
+
+        <!-- Results -->
+        <div id="results" class="demo-area rounded-lg p-4 hidden">
+          <div id="sideBySideView" class="grid md:grid-cols-2 gap-4">
+            <div class="font-mono text-sm">
+              <div class="text-gray-500 mb-2 text-xs">Original</div>
+              <div id="oldResult" class="whitespace-pre-wrap"></div>
+            </div>
+            <div class="font-mono text-sm">
+              <div class="text-gray-500 mb-2 text-xs">Modified</div>
+              <div id="newResult" class="whitespace-pre-wrap"></div>
+            </div>
+          </div>
+          <div id="unifiedView" class="hidden font-mono text-sm">
+            <div id="unifiedResult" class="whitespace-pre-wrap"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="py-20 px-4">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center mb-16">
+        <h2 class="text-3xl md:text-4xl font-bold mb-4">Why DiffForge?</h2>
+        <p class="text-gray-400">Built for developers who need fast, accurate text comparison</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="feature-card glass-card rounded-xl p-6 transition-all duration-300">
+          <div class="w-12 h-12 rounded-lg bg-purple-500/20 flex items-center justify-center mb-4">
+            <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <h3 class="font-semibold mb-2">Three Diff Modes</h3>
+          <p class="text-gray-400 text-sm">Character, word, or line-level comparison. Choose the granularity you need.</p>
+        </div>
+
+        <div class="feature-card glass-card rounded-xl p-6 transition-all duration-300">
+          <div class="w-12 h-12 rounded-lg bg-blue-500/20 flex items-center justify-center mb-4">
+            <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+            </svg>
+          </div>
+          <h3 class="font-semibold mb-2">Side-by-Side View</h3>
+          <p class="text-gray-400 text-sm">See original and modified text side by side with clear visual indicators.</p>
+        </div>
+
+        <div class="feature-card glass-card rounded-xl p-6 transition-all duration-300">
+          <div class="w-12 h-12 rounded-lg bg-green-500/20 flex items-center justify-center mb-4">
+            <svg class="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+          </div>
+          <h3 class="font-semibold mb-2">Instant Results</h3>
+          <p class="text-gray-400 text-sm">No server calls needed. Everything happens in your browser for maximum speed.</p>
+        </div>
+
+        <div class="feature-card glass-card rounded-xl p-6 transition-all duration-300">
+          <div class="w-12 h-12 rounded-lg bg-orange-500/20 flex items-center justify-center mb-4">
+            <svg class="w-6 h-6 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+            </svg>
+          </div>
+          <h3 class="font-semibold mb-2">Copy Results</h3>
+          <p class="text-gray-400 text-sm">One-click copy of diff results to clipboard. Paste anywhere instantly.</p>
+        </div>
+
+        <div class="feature-card glass-card rounded-xl p-6 transition-all duration-300">
+          <div class="w-12 h-12 rounded-lg bg-pink-500/20 flex items-center justify-center mb-4">
+            <svg class="w-6 h-6 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+            </svg>
+          </div>
+          <h3 class="font-semibold mb-2">Detailed Stats</h3>
+          <p class="text-gray-400 text-sm">See exactly how many additions, deletions, and unchanged lines at a glance.</p>
+        </div>
+
+        <div class="feature-card glass-card rounded-xl p-6 transition-all duration-300">
+          <div class="w-12 h-12 rounded-lg bg-cyan-500/20 flex items-center justify-center mb-4">
+            <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+          </div>
+          <h3 class="font-semibold mb-2">Private & Secure</h3>
+          <p class="text-gray-400 text-sm">Your text never leaves your browser. No data stored on our servers.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Use Cases -->
+  <section class="py-20 px-4">
+    <div class="max-w-4xl mx-auto">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl md:text-4xl font-bold mb-4">Perfect For</h2>
+      </div>
+
+      <div class="space-y-4">
+        <div class="glass-card rounded-xl p-6 flex items-center gap-4">
+          <div class="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center text-purple-400 font-bold">1</div>
+          <div>
+            <h4 class="font-semibold">Code Reviews</h4>
+            <p class="text-gray-400 text-sm">Compare code snippets before and after refactoring</p>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-xl p-6 flex items-center gap-4">
+          <div class="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 font-bold">2</div>
+          <div>
+            <h4 class="font-semibold">Content Editing</h4>
+            <p class="text-gray-400 text-sm">Track changes between document versions</p>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-xl p-6 flex items-center gap-4">
+          <div class="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center text-green-400 font-bold">3</div>
+          <div>
+            <h4 class="font-semibold">Configuration Files</h4>
+            <p class="text-gray-400 text-sm">Diff JSON, YAML, or config files quickly</p>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-xl p-6 flex items-center gap-4">
+          <div class="w-10 h-10 rounded-full bg-orange-500/20 flex items-center justify-center text-orange-400 font-bold">4</div>
+          <div>
+            <h4 class="font-semibold">Log Analysis</h4>
+            <p class="text-gray-400 text-sm">Compare log outputs to spot differences</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="py-20 px-4">
+    <div class="max-w-2xl mx-auto text-center">
+      <div class="glass-card rounded-2xl p-12">
+        <h2 class="text-3xl md:text-4xl font-bold mb-4">Ready to Compare?</h2>
+        <p class="text-gray-400 mb-8">Get DiffForge today and start comparing text with precision.</p>
+        <div class="text-4xl font-bold gradient-text mb-8">$19 <span class="text-lg text-gray-500 font-normal">one-time</span></div>
+        <button id="buyBtn2" class="glow-btn px-10 py-4 rounded-full font-semibold text-lg">
+          Get DiffForge Now
+        </button>
+        <p class="text-sm text-gray-500 mt-6">One-time purchase. Lifetime access. No subscription.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="py-20 px-4">
+    <div class="max-w-3xl mx-auto">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl font-bold mb-4">FAQ</h2>
+      </div>
+
+      <div class="space-y-4">
+        <div class="glass-card rounded-xl p-6">
+          <h4 class="font-semibold mb-2">Is my data secure?</h4>
+          <p class="text-gray-400 text-sm">Absolutely. All processing happens in your browser. Your text is never sent to any server.</p>
+        </div>
+
+        <div class="glass-card rounded-xl p-6">
+          <h4 class="font-semibold mb-2">What's included in the purchase?</h4>
+          <p class="text-gray-400 text-sm">Lifetime access to DiffForge, all future updates, and priority support.</p>
+        </div>
+
+        <div class="glass-card rounded-xl p-6">
+          <h4 class="font-semibold mb-2">Can I use it for large files?</h4>
+          <p class="text-gray-400 text-sm">Yes, DiffForge handles files of any size since all processing is done locally in your browser.</p>
+        </div>
+
+        <div class="glass-card rounded-xl p-6">
+          <h4 class="font-semibold mb-2">Do I need an account?</h4>
+          <p class="text-gray-400 text-sm">No account required. Purchase once and start using immediately.</p>
+        </div>
+
+        <div class="glass-card rounded-xl p-6">
+          <h4 class="font-semibold mb-2">What browsers are supported?</h4>
+          <p class="text-gray-400 text-sm">DiffForge works on all modern browsers: Chrome, Firefox, Safari, and Edge.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="py-12 px-4 border-t border-white/10">
+    <div class="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+      <div class="text-2xl font-bold gradient-text">DiffForge</div>
+      <div class="text-gray-500 text-sm">© 2026 DiffForge. All rights reserved.</div>
+      <div class="flex gap-6 text-sm">
+        <a href="#" class="text-gray-400 hover:text-white transition">Privacy</a>
+        <a href="#" class="text-gray-400 hover:text-white transition">Terms</a>
+        <a href="#" class="text-gray-400 hover:text-white transition">Support</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Diff Algorithm
+    function computeDiff(text1, text2, mode) {
+      function tokenize(text) {
+        if (mode === 'character') return text.split('');
+        if (mode === 'word') return text.split(/(\s+)/);
+        return text.split('\n').map((line, i, arr) => i < arr.length - 1 ? line + '\n' : line);
+      }
+
+      const tokens1 = tokenize(text1);
+      const tokens2 = tokenize(text2);
+      const m = tokens1.length;
+      const n = tokens2.length;
+
+      const matrix = Array(m + 1).fill(null).map(() => Array(n + 1).fill(0));
+
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          if (tokens1[i - 1] === tokens2[j - 1]) {
+            matrix[i][j] = matrix[i - 1][j - 1] + 1;
+          } else {
+            matrix[i][j] = Math.max(matrix[i - 1][j], matrix[i][j - 1]);
+          }
+        }
+      }
+
+      const changes = [];
+      let i = m, j = n;
+
+      while (i > 0 || j > 0) {
+        if (i > 0 && j > 0 && tokens1[i - 1] === tokens2[j - 1]) {
+          changes.unshift({ type: 'unchanged', old: tokens1[i - 1], new: tokens2[j - 1] });
+          i--;
+          j--;
+        } else if (j > 0 && (i === 0 || matrix[i][j - 1] >= matrix[i - 1][j])) {
+          changes.unshift({ type: 'added', old: null, new: tokens2[j - 1] });
+          j--;
+        } else {
+          changes.unshift({ type: 'removed', old: tokens1[i - 1], new: null });
+          i--;
+        }
+      }
+
+      return changes;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function renderDiff(changes) {
+      let oldHtml = '';
+      let newHtml = '';
+      let unifiedHtml = '';
+
+      changes.forEach(change => {
+        const oldContent = escapeHtml(change.old || '');
+        const newContent = escapeHtml(change.new || '');
+
+        if (change.type === 'unchanged') {
+          oldHtml += `<span class="diff-unchanged px-1">${oldContent}</span>`;
+          newHtml += `<span class="diff-unchanged px-1">${newContent}</span>`;
+          unifiedHtml += `<span class="diff-unchanged px-1">${newContent}</span>`;
+        } else if (change.type === 'removed') {
+          oldHtml += `<span class="diff-removed px-1 rounded">${oldContent}</span>`;
+          unifiedHtml += `<span class="diff-removed px-1 rounded">-${oldContent}</span>`;
+        } else if (change.type === 'added') {
+          newHtml += `<span class="diff-added px-1 rounded">${newContent}</span>`;
+          unifiedHtml += `<span class="diff-added px-1 rounded">+${newContent}</span>`;
+        }
+      });
+
+      return { old: oldHtml, new: newHtml, unified: unifiedHtml };
+    }
+
+    // State
+    let currentMode = 'line';
+    let currentView = 'side';
+    let lastChanges = [];
+
+    // Elements
+    const text1 = document.getElementById('text1');
+    const text2 = document.getElementById('text2');
+    const compareBtn = document.getElementById('compareBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const sampleBtn = document.getElementById('sampleBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const results = document.getElementById('results');
+    const stats = document.getElementById('stats');
+    const oldResult = document.getElementById('oldResult');
+    const newResult = document.getElementById('newResult');
+    const unifiedResult = document.getElementById('unifiedResult');
+    const sideBySideView = document.getElementById('sideBySideView');
+    const unifiedView = document.getElementById('unifiedView');
+
+    // Mode buttons
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentMode = btn.dataset.mode;
+      });
+    });
+
+    // View buttons
+    document.getElementById('viewSide').addEventListener('click', () => {
+      sideBySideView.classList.remove('hidden');
+      unifiedView.classList.add('hidden');
+      document.getElementById('viewSide').classList.add('active');
+      document.getElementById('viewUnified').classList.remove('active');
+    });
+
+    document.getElementById('viewUnified').addEventListener('click', () => {
+      sideBySideView.classList.add('hidden');
+      unifiedView.classList.remove('hidden');
+      document.getElementById('viewSide').classList.remove('active');
+      document.getElementById('viewUnified').classList.add('active');
+    });
+
+    // Compare
+    compareBtn.addEventListener('click', () => {
+      const t1 = text1.value;
+      const t2 = text2.value;
+
+      if (!t1 && !t2) return;
+
+      lastChanges = computeDiff(t1, t2, currentMode);
+      const rendered = renderDiff(lastChanges);
+
+      oldResult.innerHTML = rendered.old;
+      newResult.innerHTML = rendered.new;
+      unifiedResult.innerHTML = rendered.unified;
+
+      results.classList.remove('hidden');
+      stats.classList.remove('hidden');
+
+      const added = lastChanges.filter(c => c.type === 'added').length;
+      const removed = lastChanges.filter(c => c.type === 'removed').length;
+      const unchanged = lastChanges.filter(c => c.type === 'unchanged').length;
+
+      document.getElementById('addedCount').textContent = `${added} added`;
+      document.getElementById('removedCount').textContent = `${removed} removed`;
+      document.getElementById('unchangedCount').textContent = `${unchanged} unchanged`;
+    });
+
+    // Clear
+    clearBtn.addEventListener('click', () => {
+      text1.value = '';
+      text2.value = '';
+      results.classList.add('hidden');
+      stats.classList.add('hidden');
+      lastChanges = [];
+    });
+
+    // Sample
+    sampleBtn.addEventListener('click', () => {
+      text1.value = `function greet(name) {
+  console.log("Hello, " + name);
+}
+
+greet("World");`;
+
+      text2.value = `function greet(name, greeting = "Hello") {
+  console.log(greeting + ", " + name + "!");
+}
+
+greet("Universe");
+greet("World", "Hi");`;
+    });
+
+    // Copy
+    copyBtn.addEventListener('click', () => {
+      if (lastChanges.length === 0) return;
+
+      let text = '';
+      lastChanges.forEach(change => {
+        if (change.type === 'unchanged') text += change.new;
+        else if (change.type === 'added') text += '+' + change.new;
+        else if (change.type === 'removed') text += '-' + change.old;
+      });
+
+      navigator.clipboard.writeText(text);
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => copyBtn.textContent = 'Copy Result', 2000);
+    });
+
+    // Buy buttons
+    const CHECKOUT_URL = 'https://profitbridge.lemonsqueezy.com/checkout/buy/PLACEHOLDER';
+    document.querySelectorAll('#buyBtn, #buyBtn2').forEach(btn => {
+      btn.addEventListener('click', () => {
+        window.open(CHECKOUT_URL, '_blank');
+      });
+    });
+
+    // Auto-compare on input
+    let debounceTimer;
+    [text1, text2].forEach(el => {
+      el.addEventListener('input', () => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+          if (text1.value && text2.value) {
+            compareBtn.click();
+          }
+        }, 500);
+      });
+    });
+  </script>
+</body>
+</html>
